@@ -5,7 +5,7 @@ set -euo pipefail
 OPTS=/data/options.json
 # bashio::config goes через Supervisor API; в HA 2026.9.x бывает "Invalid token",
 # поэтому читаем /data/options.json напрямую (jq) — отказоустойчиво.
-ADDON_VERSION="1.1.2"
+ADDON_VERSION="1.1.3"
 
 if ! jq -e . "$OPTS" >/dev/null 2>&1; then
     bashio::log.fatal "$OPTS не найден — нет прав на /data? Сообщи в поддержку selfunnel"
@@ -118,5 +118,31 @@ subdomain = "$FINAL_SUB"
 EOF
 chmod 600 "$CONF"
 
+# Heartbeat: раз в 5 минут пингуем selfunnel, чтобы клиент «HA-аддон» в кабинете
+# и админке показывал честный онлайн-статус. Тихо переживает сетевые сбои.
+(
+    while true; do
+        sleep 300
+        curl -fsS -A "selfunnel-addon/${ADDON_VERSION}" -X POST "https://selfunnel.ru/api/addon/heartbeat" \
+            -H "Content-Type: application/json" \
+            -d "{\"install_token\":\"${INSTALL_TOKEN}\"}" >/dev/null 2>&1 || true
+    done
+) &
+HB_PID=$!
+
+_term() {
+    bashio::log.info "Остановка аддона: завершаю frpc и heartbeat"
+    kill "$HB_PID" 2>/dev/null || true
+    kill "${FRPC_PID:-}" 2>/dev/null || true
+    wait "${FRPC_PID:-}" 2>/dev/null || true
+    exit 0
+}
+trap _term TERM INT
+
 bashio::log.info "Туннель запущен: https://${FINAL_SUB}.selfunnel.ru"
-exec /usr/local/bin/frpc -c "$CONF"
+/usr/local/bin/frpc -c "$CONF" &
+FRPC_PID=$!
+wait "$FRPC_PID"
+RC=$?
+bashio::log.warning "frpc завершился (код $RC) — Supervisor перезапустит аддон"
+exit "$RC"
