@@ -5,7 +5,7 @@ set -euo pipefail
 OPTS=/data/options.json
 # bashio::config goes через Supervisor API; в HA 2026.9.x бывает "Invalid token",
 # поэтому читаем /data/options.json напрямую (jq) — отказоустойчиво.
-ADDON_VERSION="1.1.0"
+ADDON_VERSION="1.1.2"
 
 if ! jq -e . "$OPTS" >/dev/null 2>&1; then
     bashio::log.fatal "$OPTS не найден — нет прав на /data? Сообщи в поддержку selfunnel"
@@ -110,7 +110,7 @@ log.to = "console"
 transport.tls.enable = true
 
 [[proxies]]
-name = "homeassistant"
+name = "sf-${FINAL_SUB}"
 type = "http"
 localIP = "$LOCAL_HOST"
 localPort = $LOCAL_PORT
