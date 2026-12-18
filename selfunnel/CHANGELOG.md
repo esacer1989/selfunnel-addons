@@ -1,6 +1,13 @@
+# Changelog — Selfunnel Tunnel
+
+## 1.1.5 — 2026-12-18
+
+### Документация
+- Ссылка на статью блога «Уведомления из Home Assistant в MAX» (selfunnel.ru/blog/uvedomleniya-max-home-assistant) в DOCS.md.
+- README обновлён: актуальная версия 1.1.5, тариф «Умный дом» — с уведомлениями автоматизаций в MAX.
+
 ## 1.1.4 (2026-12-18)
 - Новое: уведомления Home Assistant → MAX (rest_command → POST /api/notify/max, до 10/мин)
-# Changelog — Selfunnel Tunnel
 
 ## 1.1.3 — 2026-12-09
 
