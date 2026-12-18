@@ -1,3 +1,5 @@
+## 1.1.4 (2026-12-18)
+- Новое: уведомления Home Assistant → MAX (rest_command → POST /api/notify/max, до 10/мин)
 # Changelog — Selfunnel Tunnel
 
 ## 1.1.3 — 2026-12-09

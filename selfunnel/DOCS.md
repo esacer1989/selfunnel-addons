@@ -18,6 +18,38 @@
 6. **Запустить**. Через 10–20 секунд откройте:
    `https://<ваш-поддомен>.selfunnel.ru`
 
+## Уведомления Home Assistant → MAX (v1.1.4)
+
+Алерты автоматизаций (датчики, двери, протечки) можно получать в MAX-бота — у Home Assistant нет интеграции MAX, поэтому аддон пересылает их через сервер selfunnel.
+
+**Шаг 1.** Привяжите MAX: `selfunnel.ru/auth/login` → кнопка **«Войти через MAX»**.
+
+**Шаг 2.** В `configuration.yaml` добавьте rest_command (подставьте свой install-токен из ЛК):
+
+```yaml
+rest_command:
+  max_notify:
+    url: https://selfunnel.ru/api/notify/max
+    method: POST
+    headers:
+      Authorization: "Bearer <ВАШ_INSTALL_ТОКЕН>"
+    content_type: application/json
+    payload: '{"text": "{{ message }}"}'
+```
+
+**Шаг 3.** Вызовите из автоматизации:
+
+```yaml
+action:
+  - service: rest_command.max_notify
+    data:
+      message: "Дверь в гараже открыта"
+```
+
+После изменения `configuration.yaml` перезапустите Home Assistant («Разработчик → YAML → Перезагрузить всё» не всегда подхватывает rest_command).
+
+Ограничения: до 10 сообщений в минуту (защита от спама), текст алерта обрезается до 4000 символов и не сохраняется на сервере. Если MAX не привязан — сервер ответит ошибкой 409 с подсказкой.
+
 ## Диагностика
 
 Логи аддона → вкладка «Лог». Типовые ситуации:
